@@ -1,0 +1,76 @@
+## Why This Concept Exists
+
+When a request could be handled by multiple objects and you don't want the sender to know which one will handle it, hard-coding the handler creates tight coupling and rigid logic. The **Chain of Responsibility** pattern lets you pass a request along a chain of potential handlers. Each handler decides whether to process the request or forward it to the next handler in the chain, decoupling senders from receivers.
+
+## Real-World Analogy
+
+Think of a corporate expense approval process. An employee submits a reimbursement request. A **team lead** can approve up to $500. If the amount exceeds that, it's forwarded to a **department manager** (up to $5,000), then to a **VP** (up to $50,000), then to the **CFO**. Each approver either handles the request or passes it up. The employee doesn't need to know who ultimately approves it.
+
+## Deep Technical Explanation
+
+Each handler in the chain holds a reference to the **next** handler. It inspects the request, either processes it or delegates to the next handler.
+
+```
+abstract class SupportHandler {
+  private next: SupportHandler | null = null;
+
+  setNext(handler: SupportHandler): SupportHandler {
+    this.next = handler;
+    return handler;
+  }
+
+  handle(ticket: SupportTicket): string {
+    if (this.next) return this.next.handle(ticket);
+    return "No handler could process this ticket";
+  }
+}
+
+class BotHandler extends SupportHandler {
+  handle(ticket: SupportTicket): string {
+    if (ticket.type === "faq") return `Bot answered: ${ticket.question}`;
+    return super.handle(ticket);
+  }
+}
+
+class AgentHandler extends SupportHandler {
+  handle(ticket: SupportTicket): string {
+    if (ticket.priority === "normal") return `Agent resolved ticket #${ticket.id}`;
+    return super.handle(ticket);
+  }
+}
+
+class ManagerHandler extends SupportHandler {
+  handle(ticket: SupportTicket): string {
+    return `Manager escalation for ticket #${ticket.id}`;
+  }
+}
+```
+
+Building the chain:
+
+```
+const bot = new BotHandler();
+bot.setNext(new AgentHandler()).setNext(new ManagerHandler());
+const result = bot.handle(ticket);
+```
+
+This pattern is the backbone of **Express/Koa middleware stacks**, **servlet filters**, **logging frameworks** with level-based handlers, **DOM event bubbling**, **exception handling chains**, and **validation pipelines** where each validator checks one rule and passes through if valid.
+
+## Tradeoffs
+
+- **Loose coupling**—the sender doesn't know which handler will process the request.
+- **Dynamic chain composition**—handlers can be added, removed, or reordered at runtime.
+- **No guaranteed handling**—if no handler matches, the request falls through silently unless a default handler exists.
+- **Debugging can be hard**—tracing which handler in a long chain processed (or dropped) a request requires good logging.
+- **Performance**—very long chains with complex checks add latency, though this is rarely a bottleneck in practice.
+
+## Common Interview Questions
+
+1. How does Express middleware implement the Chain of Responsibility pattern?
+2. What happens when no handler in the chain can process a request? How do you handle this?
+3. How would you implement a validation pipeline using Chain of Responsibility?
+4. What's the difference between Chain of Responsibility and the Decorator pattern?
+
+## Summary
+
+The Chain of Responsibility pattern **passes requests along a chain of handlers**, where each handler either processes the request or forwards it. It decouples the sender from the receiver, enables dynamic handler composition, and is the architectural foundation of middleware systems, event propagation, and multi-level processing pipelines.

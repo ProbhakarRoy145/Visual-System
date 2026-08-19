@@ -1,0 +1,98 @@
+## Why This Concept Exists
+
+Distributing data across multiple servers requires deciding which server
+holds which key. The naïve approach — `server = hash(key) % N` — works
+until you add or remove a server. Changing N remaps almost every key,
+triggering a massive data migration storm. Consistent hashing solves this
+by remapping only a small fraction of keys when the cluster changes.
+
+## Real-World Analogy
+
+Imagine a circular running track with mile markers. Runners (servers) stand
+at various points around the track. Each water bottle (key) is placed at a
+random position on the track, and a volunteer carries it clockwise to the
+nearest runner. If a runner leaves, only the bottles between that runner
+and the previous one need to be carried forward to the next runner — every
+other bottle stays put. If a new runner joins, only the bottles just behind
+the new position need to be reassigned.
+
+## Deep Technical Explanation
+
+### The Hash Ring
+
+Consistent hashing maps both keys and servers onto the same circular hash
+space (0 to 2^32 − 1, for example). Each server is placed on the ring at
+the position determined by hashing its identifier (e.g., IP address). Each
+key is also hashed onto the ring, and it is assigned to the first server
+encountered walking clockwise from the key's position.
+
+### Adding or Removing Nodes
+
+When a node joins, it takes over a portion of the ring from its clockwise
+neighbor. Only the keys in that arc need to move — all other keys stay on
+their current server. When a node leaves, its keys are simply absorbed by
+the next clockwise server. In both cases, only **K / N** keys are remapped
+on average (where K is the total number of keys and N is the number of
+nodes), compared to nearly all keys with modular hashing.
+
+### Virtual Nodes (Vnodes)
+
+With only a few physical servers, the ring can be unbalanced — one server
+might end up responsible for a much larger arc than another. **Virtual
+nodes** solve this by mapping each physical server to many points on the
+ring (e.g., 150–256 vnodes per server). This spreads each server's
+responsibility across many small arcs, producing a much more uniform
+distribution.
+
+When a server is added, its vnodes are scattered around the ring, and it
+takes small slices of load from many existing servers rather than one large
+slice from a single neighbor. When a server is removed, its vnodes'
+responsibilities are similarly spread across many survivors.
+
+### Replication with Consistent Hashing
+
+A key can be replicated by assigning it not just to the first clockwise
+server, but to the first **R** distinct physical servers encountered. This
+ensures that data survives individual server failures. Systems like
+Amazon Dynamo, Apache Cassandra, and Riak use this approach.
+
+### Comparison to Modular Hashing
+
+| Property | Modular (`hash % N`) | Consistent Hashing |
+|---|---|---|
+| Key remapping on resize | ~100% of keys | ~K/N keys |
+| Balance | Perfect if hash is uniform | Good with virtual nodes |
+| Complexity | O(1) lookup | O(log N) lookup (binary search on ring) |
+| Use case | Fixed-size clusters | Dynamic, elastic clusters |
+
+## Tradeoffs
+
+- **Virtual nodes** improve balance but increase metadata: each server
+  must track its vnode positions, and the ring's routing table grows.
+- **More vnodes per server** produces better balance but slower ring
+  lookups and more data to transfer during rebalancing.
+- **Consistent hashing** adds complexity compared to simple modular
+  hashing. If your cluster size never changes, modular hashing is simpler
+  and equally effective.
+- **Heterogeneous hardware** can be accommodated by assigning more vnodes
+  to more powerful servers, but this requires careful tuning.
+
+## Common Interview Questions
+
+1. Why does modular hashing cause a data migration storm when you add a
+   server, and how does consistent hashing avoid it?
+2. What problem do virtual nodes solve, and what is a reasonable number of
+   vnodes per physical server?
+3. How would you implement replication on top of a consistent hash ring?
+4. A hot key is causing one server to receive disproportionate traffic.
+   How does consistent hashing help or not help with this problem?
+5. How does Cassandra use consistent hashing to partition data?
+
+## Summary
+
+Consistent hashing maps keys and servers onto a circular hash space so that
+adding or removing a server remaps only a small fraction of keys. Virtual
+nodes ensure the load is distributed evenly across servers of varying
+capacity. Combined with replication, consistent hashing forms the backbone
+of many distributed data stores, enabling elastic scaling without expensive
+full-cluster reshuffles.

@@ -1,0 +1,62 @@
+## Why This Concept Exists
+
+Inheritance is a blunt tool for adding behavior—it's static, creates deep hierarchies, and leads to class explosions when you need combinations of features. The **Decorator pattern** lets you attach new behavior to objects dynamically by wrapping them in decorator objects that share the same interface. You compose features like layers instead of baking them into a rigid class tree.
+
+## Real-World Analogy
+
+Think of a basic coffee order. You start with a plain espresso, then **wrap** it with extras: add milk (latte decorator), add vanilla syrup (flavor decorator), add whipped cream (topping decorator). Each addition wraps the previous order, adds its own cost and description, and delegates to the inner layer. You can combine any set of extras without creating a class for every permutation.
+
+## Deep Technical Explanation
+
+A decorator implements the same interface as the object it wraps, delegates core behavior to the wrapped object, and adds its own behavior before or after delegation.
+
+```
+interface Logger {
+  log(message: string): void;
+}
+
+class ConsoleLogger implements Logger {
+  log(message: string) { console.log(message); }
+}
+
+class TimestampDecorator implements Logger {
+  constructor(private wrapped: Logger) {}
+  log(message: string) {
+    this.wrapped.log(`[${new Date().toISOString()}] ${message}`);
+  }
+}
+
+class JsonDecorator implements Logger {
+  constructor(private wrapped: Logger) {}
+  log(message: string) {
+    this.wrapped.log(JSON.stringify({ message, level: "info" }));
+  }
+}
+```
+
+Composing decorators:
+
+```
+const logger = new TimestampDecorator(new JsonDecorator(new ConsoleLogger()));
+logger.log("User signed in");
+```
+
+Each decorator is transparent—callers interact with the `Logger` interface and don't know how many layers exist. Real-world examples include **Java I/O streams** (`BufferedReader` wrapping `FileReader`), **Express/Koa middleware**, **HTTP interceptors**, and **Python's `@decorator` syntax**.
+
+## Tradeoffs
+
+- **Flexible composition** without class explosion—combine decorators in any order.
+- **Single Responsibility**—each decorator handles one concern (logging, caching, auth).
+- **Debugging complexity**—deeply nested decorators create long delegation chains that are hard to trace.
+- **Identity issues**—`instanceof` checks break because the outer object is a decorator, not the original type.
+- **Order matters**—wrapping A(B(C)) may behave differently from B(A(C)).
+
+## Common Interview Questions
+
+1. How does the Decorator pattern differ from inheritance for extending behavior?
+2. How is middleware in Express.js related to the Decorator pattern?
+3. What problems arise when decorators need to interact with each other?
+
+## Summary
+
+The Decorator pattern **wraps objects to add behavior dynamically** without modifying original classes or using inheritance hierarchies. By composing small, focused wrappers that share a common interface, it enables flexible feature combination—making it the pattern of choice for cross-cutting concerns like logging, caching, authentication, and compression.

@@ -1,0 +1,59 @@
+## Why This Concept Exists
+
+Some resources should only exist once in an application—a database connection pool, a configuration manager, a logging service. Creating multiple instances wastes resources, causes inconsistencies, or leads to conflicts. The **Singleton pattern** ensures a class has exactly one instance and provides a global point of access to it.
+
+## Real-World Analogy
+
+Think of a country's president. There is exactly **one** president at any given time. Everyone in the government refers to the same person when they say "the president." You don't create a new president every time a department needs executive approval—you access the single existing one through a well-known channel.
+
+## Deep Technical Explanation
+
+A Singleton class has three characteristics: a **private constructor** (prevents external instantiation), a **static instance variable** (holds the single instance), and a **static accessor method** that creates the instance on first call and returns it thereafter.
+
+```
+class DatabasePool {
+  private static instance: DatabasePool | null = null;
+  private connections: Connection[] = [];
+
+  private constructor(private maxSize: number) {
+    this.initialize();
+  }
+
+  static getInstance(): DatabasePool {
+    if (!DatabasePool.instance) {
+      DatabasePool.instance = new DatabasePool(10);
+    }
+    return DatabasePool.instance;
+  }
+
+  private initialize() { /* create connection pool */ }
+  getConnection(): Connection { /* return available connection */ }
+}
+```
+
+In **multi-threaded** environments (Java, C++), naive Singletons suffer from race conditions where two threads both see `instance` as null and create two instances. Solutions include **double-checked locking**, **eager initialization** (create at class load time), or language-specific guarantees like Java's `enum` Singleton.
+
+In **JavaScript/TypeScript**, module-level variables are effectively Singletons because modules are cached after first evaluation. Exporting a single instance from a module is the idiomatic approach:
+
+```
+export const logger = new Logger();
+```
+
+## Tradeoffs
+
+- **Global state** makes unit testing harder because tests share the same instance and can't easily reset it.
+- **Hidden dependencies**—classes that call `getInstance()` internally have a dependency that isn't visible in their constructor signature.
+- **Thread safety** requires extra care in concurrent environments.
+- **Useful for inherently unique resources**: logging, config, connection pools, caches.
+- Modern preference is to use **dependency injection** to manage single-instance lifecycle, gaining the same benefit without the tight coupling.
+
+## Common Interview Questions
+
+1. Why is Singleton considered an anti-pattern in some contexts? When is it still appropriate?
+2. How do you make a Singleton thread-safe in Java or C++?
+3. How would you test a class that depends on a Singleton?
+4. What's the difference between a Singleton and a static class?
+
+## Summary
+
+The Singleton pattern guarantees a class has **one instance with global access**. It's essential for managing shared resources like connection pools and configuration. However, it introduces global state that complicates testing and hides dependencies—so modern systems often prefer dependency injection containers to manage single-instance lifecycles with better testability and transparency.

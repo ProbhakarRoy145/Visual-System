@@ -1,0 +1,52 @@
+## Why This Concept Exists
+
+When a class needs to support multiple algorithms or behaviors that can change at runtime, embedding them as conditionals creates rigid, hard-to-extend code. The **Strategy pattern** solves this by extracting each algorithm into its own class behind a common interface, letting the caller choose or swap behaviors without modifying the host class.
+
+## Real-World Analogy
+
+Imagine a GPS navigation app. You pick a **routing strategy**—fastest route, shortest distance, or avoid tolls. The app doesn't rewrite itself for each option. It delegates to a separate routing algorithm that conforms to the same interface: given a start and end point, return a route. You can switch strategies at any time without changing the app's core logic.
+
+## Deep Technical Explanation
+
+The pattern has three participants: a **Context** that holds a reference to a strategy, a **Strategy interface** declaring the algorithm contract, and **Concrete Strategies** that implement specific behaviors.
+
+```
+interface CompressionStrategy {
+  compress(data: Buffer): Buffer;
+}
+
+class GzipStrategy implements CompressionStrategy {
+  compress(data: Buffer): Buffer { /* gzip logic */ }
+}
+
+class BrotliStrategy implements CompressionStrategy {
+  compress(data: Buffer): Buffer { /* brotli logic */ }
+}
+
+class FileCompressor {
+  constructor(private strategy: CompressionStrategy) {}
+  setStrategy(s: CompressionStrategy) { this.strategy = s; }
+  compressFile(data: Buffer): Buffer { return this.strategy.compress(data); }
+}
+```
+
+The **Context** (`FileCompressor`) is decoupled from any specific compression algorithm. New strategies can be added without modifying existing code, satisfying the Open/Closed Principle. Strategies can also be injected via constructors, setters, or even configuration files.
+
+Strategy is commonly used in **sorting algorithms**, **payment processing**, **authentication schemes**, **validation rules**, and **rendering engines**.
+
+## Tradeoffs
+
+- **Increases class count**—each algorithm becomes its own class, which adds files to the project.
+- **Clients must know about strategies** to select one, which can leak implementation details upward.
+- **Overhead for simple cases**—if you only ever have two behaviors, a simple `if/else` may be more pragmatic.
+- **Eliminates conditionals** in the context class, making it easier to test each strategy in isolation.
+
+## Common Interview Questions
+
+1. How does the Strategy pattern differ from the Template Method pattern?
+2. When would you choose Strategy over simple polymorphism with subclasses?
+3. How would you use the Strategy pattern to implement multiple pricing rules in an e-commerce system?
+
+## Summary
+
+The Strategy pattern **encapsulates interchangeable algorithms** behind a common interface, letting a context object delegate behavior without conditional logic. It promotes the Open/Closed Principle, simplifies unit testing, and enables runtime behavior swapping—making it one of the most widely used design patterns in production systems.

@@ -1,0 +1,56 @@
+## Why This Concept Exists
+
+In real systems, you frequently need to integrate components that weren't designed to work together—a legacy API with a modern client, a third-party library with an incompatible interface, or two services with different data formats. The **Adapter pattern** bridges incompatible interfaces by wrapping one interface to make it conform to another, enabling collaboration without modifying existing code.
+
+## Real-World Analogy
+
+Think of a travel power adapter. Your laptop charger has a US plug, but the wall outlet in Europe has a different shape. The **adapter** sits between them—it doesn't change your charger or the outlet, it simply translates one interface into the other. Both sides work exactly as designed; the adapter handles the mismatch.
+
+## Deep Technical Explanation
+
+An adapter implements the **target interface** that the client expects, and internally delegates to the **adaptee** (the incompatible class) by translating method calls and data formats.
+
+```
+// Adaptee: third-party analytics SDK with its own interface
+class LegacyAnalytics {
+  trackEvent(eventName: string, metadata: string) {
+    // sends data in legacy format
+  }
+}
+
+// Target interface our app expects
+interface AnalyticsProvider {
+  track(event: { name: string; properties: Record<string, unknown> }): void;
+}
+
+// Adapter bridges the gap
+class LegacyAnalyticsAdapter implements AnalyticsProvider {
+  constructor(private legacy: LegacyAnalytics) {}
+
+  track(event: { name: string; properties: Record<string, unknown> }) {
+    this.legacy.trackEvent(event.name, JSON.stringify(event.properties));
+  }
+}
+```
+
+There are two variants: **Object Adapter** (uses composition, wrapping the adaptee as shown above) and **Class Adapter** (uses multiple inheritance, common in C++ but rare in languages with single inheritance). Object adapters are overwhelmingly preferred because they're more flexible and don't require inheriting from the adaptee.
+
+Real-world uses include **ORM adapters** for different databases, **payment gateway wrappers**, **API version translation layers**, and **React component wrappers** for third-party UI libraries.
+
+## Tradeoffs
+
+- **Zero changes to existing code**—both the client and the adaptee remain untouched.
+- **Simple to implement**—most adapters are thin translation layers.
+- **Can accumulate** if every integration gets its own adapter; consider a unified abstraction layer if you're adapting many providers.
+- **Performance overhead** is negligible for most cases but can matter in hot paths with data format conversion.
+- **Not a long-term fix** for fundamentally mismatched architectures—refactoring may be better if you own both sides.
+
+## Common Interview Questions
+
+1. What's the difference between the Adapter pattern and the Facade pattern?
+2. How would you design an adapter layer to support multiple payment gateways?
+3. When should you refactor the underlying code instead of writing an adapter?
+
+## Summary
+
+The Adapter pattern **bridges incompatible interfaces** by wrapping one component to match the interface another component expects. It enables integration without modifying existing code, making it indispensable for working with legacy systems, third-party libraries, and evolving APIs. It's one of the simplest and most frequently applied structural patterns in software engineering.

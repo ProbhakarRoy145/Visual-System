@@ -1,0 +1,48 @@
+## Why This Concept Exists
+
+Sometimes the simplest approach to classification is: "look at what's nearby." K-Nearest Neighbors stores the entire training set and classifies new points by finding the K closest examples and taking a majority vote. It requires no training phase, makes no assumptions about the shape of the decision boundary, and can model arbitrarily complex regions — as long as you have enough data.
+
+## Real-World Analogy
+
+You move to a new city and want to estimate the value of your house. You find the five most similar houses nearby — same square footage, same neighborhood, similar age — and average their prices. You didn't build a model or fit an equation; you just looked at your neighbors. That's KNN.
+
+## Deep Technical Explanation
+
+KNN is a **lazy learning** algorithm — it does no computation at training time. It simply memorizes the dataset. At prediction time, given a new point:
+
+1. Compute the distance from the new point to every training point.
+2. Select the K nearest neighbors.
+3. For classification: take a majority vote among those K neighbors' labels. For regression: average their target values.
+
+**Distance metrics** determine what "nearest" means:
+
+- **Euclidean distance**: straight-line distance in feature space. `d = √(Σ(xᵢ − yᵢ)²)`. The default choice; works well when features are on similar scales.
+- **Manhattan distance**: sum of absolute differences. `d = Σ|xᵢ − yᵢ|`. More robust when features have different units or when outliers are present.
+- **Minkowski distance**: generalizes both — Euclidean when p=2, Manhattan when p=1.
+
+**Choosing K**: a small K (like 1) captures local structure but is sensitive to noise — a single mislabeled point can flip the prediction. A large K smooths the boundary but can wash out fine-grained patterns. Typically K is chosen via cross-validation, and odd values are preferred for binary classification to avoid ties.
+
+**Curse of dimensionality**: as the number of features grows, the volume of the space grows exponentially. Points become roughly equidistant from each other, making the concept of "nearest" meaningless. A point's 10 nearest neighbors in 1000-dimensional space may be almost as far away as its most distant point. Dimensionality reduction (PCA, feature selection) is often needed before applying KNN in high dimensions.
+
+**Computational cost**: prediction requires computing distances to all N training points, giving O(N·d) per query. Data structures like KD-trees or ball trees reduce this to O(d·log N) in low dimensions, but degrade to brute-force in high dimensions.
+
+## Tradeoffs
+
+- **No training time** but expensive prediction — the opposite of most parametric models.
+- **Non-parametric**: the model's capacity grows with data, so it can capture any decision boundary given enough examples.
+- Highly **sensitive to feature scaling** — a feature with range [0, 1000] will dominate distance calculations over one with range [0, 1]. Always normalize or standardize features first.
+- **Memory-intensive**: the entire training set must be stored and accessed at prediction time.
+- Performs poorly in **high-dimensional spaces** due to the curse of dimensionality.
+- Interpretable at the instance level — you can show which neighbors influenced a prediction.
+
+## Common Interview Questions
+
+1. What happens when K = 1 vs. when K equals the size of the training set?
+2. Why is feature scaling critical for KNN?
+3. Explain the curse of dimensionality and its effect on nearest-neighbor methods.
+4. How would you speed up KNN prediction on a large dataset?
+5. Why is KNN called a "lazy" learning algorithm?
+
+## Summary
+
+K-Nearest Neighbors classifies a point by majority vote of its K closest training examples, using a distance metric like Euclidean or Manhattan. It is non-parametric and flexible but suffers from high prediction cost, sensitivity to feature scaling, and degradation in high-dimensional spaces.

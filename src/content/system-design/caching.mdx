@@ -1,0 +1,58 @@
+## Why This Concept Exists
+
+Databases are slow relative to memory. A cache sits in front of the database
+and keeps frequently requested data in fast, in-memory storage, so most
+reads never have to touch disk at all.
+
+## Real-World Analogy
+
+A librarian keeps the ten most-requested books on a reserve shelf behind the
+counter instead of walking to the stacks every time. Most visitors want one
+of those ten books, so the reserve shelf resolves most requests instantly.
+Only unusual requests require a trip to the stacks.
+
+## Deep Technical Explanation
+
+The most common pattern is **cache-aside**: the application checks the
+cache first. On a **hit**, it returns the cached value immediately. On a
+**miss**, it reads from the database, then writes the result into the
+cache before returning it.
+
+Because a cache has finite capacity, it eventually fills up and must evict
+entries using a policy:
+
+- **LRU (Least Recently Used)** evicts the entry that hasn't been accessed
+  in the longest time — good for skewed, "hot key" access patterns.
+- **LFU (Least Frequently Used)** evicts the entry with the fewest total
+  hits — good when popularity is stable over time.
+- **FIFO (First In, First Out)** evicts the oldest inserted entry,
+  regardless of how often it's used — simplest, but ignores popularity.
+
+A **TTL (time-to-live)** forces entries to expire even if they are popular,
+trading a lower hit rate for guaranteed freshness.
+
+## Tradeoffs
+
+- A **higher hit rate** reduces database load and latency, but requires
+  more memory for the cache.
+- **Write-through** caching keeps the cache consistent with every write,
+  at the cost of slower writes. **Write-back** caching is faster but risks
+  losing data if the cache crashes before flushing to the database.
+- A very short TTL keeps data fresh but can cause a **thundering herd** —
+  many requests miss the cache at the same moment and all hit the database
+  simultaneously.
+
+## Common Interview Questions
+
+1. How would you design a cache for a service reading the same few hundred
+   keys millions of times per day?
+2. What is the difference between cache-aside and write-through caching?
+3. How do you prevent a cache stampede when a hot key expires?
+4. When would LFU outperform LRU, and vice versa?
+
+## Summary
+
+A cache trades memory for speed by keeping hot data close to the
+application. The eviction policy determines what survives when the cache is
+full, and the TTL determines how long data is allowed to go stale before it
+must be refreshed from the source of truth.

@@ -1,0 +1,56 @@
+## Why This Concept Exists
+
+A neural network has thousands or millions of weights. To improve the model, we need to know how much each weight contributed to the overall error. Backpropagation is the algorithm that efficiently computes this: it works backward from the loss through every layer, using the chain rule of calculus to assign each weight its share of blame.
+
+## Real-World Analogy
+
+Imagine a relay race where the team finishes slower than expected. The coach reviews the race in reverse — from the final runner back to the first — measuring how much time each runner added or lost relative to the plan. Each runner's feedback depends on what the next runner did with the baton they received. That backward pass of accountability is backpropagation.
+
+## Deep Technical Explanation
+
+Training a neural network alternates between two passes:
+
+1. **Forward pass**: compute predictions layer by layer from input to output.
+2. **Backward pass (backpropagation)**: compute the gradient of the loss with respect to every weight, working from the output layer back to the input.
+
+The mathematical engine is the **chain rule**. If the loss L depends on weight w through a chain of intermediate computations z₁ → a₁ → z₂ → a₂ → ... → L, then:
+
+```
+∂L/∂w = (∂L/∂aₙ)(∂aₙ/∂zₙ)(∂zₙ/∂aₙ₋₁) ... (∂z₁/∂w)
+```
+
+Each factor is a local derivative at one layer — easy to compute individually. Backpropagation multiplies them together efficiently by reusing intermediate results.
+
+The network's operations form a **computational graph** — a directed acyclic graph where each node is an operation (multiply, add, activation) and edges carry values. The forward pass flows data forward through the graph; the backward pass flows gradients backward. Frameworks like PyTorch and TensorFlow build this graph automatically and differentiate through it.
+
+**Weight updates** happen after gradients are computed:
+
+```
+w_new = w_old − learning_rate × ∂L/∂w
+```
+
+This is repeated for every weight in the network, then the next batch of data is processed.
+
+**Vanishing gradients** occur when gradients shrink exponentially as they propagate backward through many layers. Each layer multiplies by a local gradient; if that local gradient is consistently less than 1 (as happens with sigmoid or tanh activations in their saturated regions), the product approaches zero. Weights in early layers barely update, so the network fails to learn deep features. Solutions include ReLU activations, skip/residual connections, and careful weight initialization (Xavier, He).
+
+**Exploding gradients** are the opposite: local gradients greater than 1 compound across layers, producing enormous weight updates that destabilize training. **Gradient clipping** — capping the gradient norm before the update — is the standard fix, especially in recurrent networks.
+
+## Tradeoffs
+
+- Backpropagation is efficient — its cost is roughly two forward passes — but it requires storing all intermediate activations in memory, which limits batch size on GPUs.
+- **Vanishing gradients** make very deep networks hard to train without architectural solutions like residual connections or normalization layers.
+- **Exploding gradients** can be tamed by clipping, but aggressive clipping distorts the gradient direction and can slow convergence.
+- Automatic differentiation frameworks eliminate manual gradient derivation but add computational overhead and can obscure numerical issues.
+- Backpropagation assumes differentiable operations throughout the graph. Non-differentiable steps (e.g., discrete sampling) require workarounds like the straight-through estimator or REINFORCE.
+
+## Common Interview Questions
+
+1. Explain the chain rule and how backpropagation uses it to compute gradients.
+2. What causes vanishing gradients, and how do ReLU and residual connections help?
+3. What is the computational graph, and why does it matter for automatic differentiation?
+4. How does gradient clipping address exploding gradients?
+5. Why does backpropagation process layers in reverse order?
+
+## Summary
+
+Backpropagation applies the chain rule in reverse through a neural network's computational graph, efficiently computing how each weight affects the loss. Gradients flow backward layer by layer; the weights are then nudged opposite to their gradients. Vanishing and exploding gradients are the main challenges in deep networks, addressed by activation choices, initialization schemes, and architectural innovations.

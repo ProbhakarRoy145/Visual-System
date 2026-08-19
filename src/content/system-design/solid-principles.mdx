@@ -1,0 +1,38 @@
+## Why This Concept Exists
+
+As codebases grow, tightly coupled and poorly organized code becomes impossible to maintain, test, or extend. The **SOLID principles** are five design guidelines that help developers write software that is flexible, understandable, and resilient to change. They form the backbone of good object-oriented design and appear constantly in system design and architecture discussions.
+
+## Real-World Analogy
+
+Think of a well-organized kitchen. Each station (grill, prep, pastry) has a **single responsibility**. New menu items can be added without redesigning the kitchen (**open for extension**). Any chef trained on a station can substitute for another at that station (**substitutability**). Waiters don't need to know how every appliance works—just how to place an order (**interface segregation**). And the head chef depends on roles ("someone who can grill"), not on specific people (**dependency inversion**).
+
+## Deep Technical Explanation
+
+**Single Responsibility Principle (SRP):** A class should have only one reason to change. If a `UserService` handles authentication, email sending, and database access, a change in email logic risks breaking auth. Split it into `AuthService`, `EmailService`, and `UserRepository`.
+
+**Open/Closed Principle (OCP):** Classes should be open for extension but closed for modification. Instead of adding `if/else` branches for every new payment type, define a `PaymentProcessor` interface and add new implementations like `StripeProcessor` or `PayPalProcessor` without touching existing code.
+
+**Liskov Substitution Principle (LSP):** Subtypes must be substitutable for their base types without altering correctness. A classic violation: `Square` extending `Rectangle` breaks expectations when `setWidth` and `setHeight` behave differently. Subtypes must honor the contracts of their parents.
+
+**Interface Segregation Principle (ISP):** Clients should not be forced to depend on methods they don't use. A fat `IWorker` interface with `work()`, `eat()`, and `sleep()` forces a `RobotWorker` to implement `eat()` and `sleep()`. Split into `IWorkable`, `IFeedable`, and `ISleepable`.
+
+**Dependency Inversion Principle (DIP):** High-level modules should depend on abstractions, not concrete implementations. A `NotificationService` should depend on a `MessageSender` interface, not directly on `SmsSender`. This allows swapping SMS for email or push notifications without changing business logic.
+
+## Tradeoffs
+
+- **More abstractions** increase the number of files and interfaces, which can feel like over-engineering for small projects.
+- **SRP taken too far** leads to an explosion of tiny classes that are hard to navigate.
+- **OCP** often requires upfront design investment in extension points that may never be used.
+- **DIP** introduces indirection that can make debugging harder when you need to trace through multiple layers.
+- These principles pay off most in **large, long-lived codebases** with multiple contributors.
+
+## Common Interview Questions
+
+1. Give an example of a class violating SRP. How would you refactor it?
+2. How does the Open/Closed Principle relate to the Strategy pattern?
+3. Explain a real Liskov Substitution violation you've encountered and how you resolved it.
+4. When would you intentionally choose NOT to follow one of the SOLID principles?
+
+## Summary
+
+The SOLID principles—**Single Responsibility, Open/Closed, Liskov Substitution, Interface Segregation, and Dependency Inversion**—guide developers toward code that is modular, testable, and adaptable. They don't eliminate complexity, but they channel it into well-defined boundaries so that changes in one part of the system don't cascade unpredictably through the rest.

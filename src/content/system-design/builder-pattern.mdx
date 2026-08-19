@@ -1,0 +1,72 @@
+## Why This Concept Exists
+
+Some objects require many parameters to construct, some optional, some dependent on each other. Telescoping constructors with dozens of arguments are unreadable, and passing `null` for unused parameters is error-prone. The **Builder pattern** separates the construction of a complex object from its representation, allowing step-by-step assembly with a fluent, readable API.
+
+## Real-World Analogy
+
+Think of ordering a custom burrito. You don't hand the cashier a 15-field form. Instead, you go step by step: **pick the base** (bowl or tortilla), **choose protein**, **add toppings**, **select sauce**. Each step is independent, and at the end, the kitchen **builds** your final product. The process is guided, readable, and hard to get wrong.
+
+## Deep Technical Explanation
+
+The pattern involves a **Builder** class that accumulates configuration through method calls, and a **build()** method that produces the final object. The builder often uses **method chaining** (fluent interface) for readability.
+
+```
+class HttpRequest {
+  constructor(
+    readonly method: string,
+    readonly url: string,
+    readonly headers: Record<string, string>,
+    readonly body: string | null,
+    readonly timeout: number
+  ) {}
+}
+
+class HttpRequestBuilder {
+  private method = "GET";
+  private url = "";
+  private headers: Record<string, string> = {};
+  private body: string | null = null;
+  private timeout = 30000;
+
+  setMethod(m: string) { this.method = m; return this; }
+  setUrl(u: string) { this.url = u; return this; }
+  addHeader(k: string, v: string) { this.headers[k] = v; return this; }
+  setBody(b: string) { this.body = b; return this; }
+  setTimeout(t: number) { this.timeout = t; return this; }
+
+  build(): HttpRequest {
+    if (!this.url) throw new Error("URL is required");
+    return new HttpRequest(this.method, this.url, this.headers, this.body, this.timeout);
+  }
+}
+```
+
+Usage becomes self-documenting:
+
+```
+const req = new HttpRequestBuilder()
+  .setMethod("POST")
+  .setUrl("/api/users")
+  .addHeader("Content-Type", "application/json")
+  .setBody(JSON.stringify({ name: "Alice" }))
+  .build();
+```
+
+The Builder pattern is widely used in **query builders** (Knex, TypeORM), **UI component APIs**, **test fixture construction**, and **configuration objects**. A **Director** class can optionally orchestrate builders with predefined construction sequences.
+
+## Tradeoffs
+
+- **Readability** is significantly improved over constructors with many parameters.
+- **Validation** can happen at build time, catching missing required fields before the object exists.
+- **More code** than a simple constructor—not justified for objects with 2-3 fields.
+- **Mutable builder state** means builders are generally not thread-safe unless carefully designed.
+
+## Common Interview Questions
+
+1. When would you use a Builder over a constructor with named/optional parameters?
+2. How does the Builder pattern help with immutable objects?
+3. How would you design a Builder for a SQL query that validates correctness at build time?
+
+## Summary
+
+The Builder pattern enables **step-by-step construction** of complex objects through a fluent API, replacing unwieldy constructors with readable, validated assembly. It shines when objects have many optional parameters, when construction order matters, or when the same construction process should produce different representations.

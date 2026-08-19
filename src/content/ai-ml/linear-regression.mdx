@@ -1,0 +1,54 @@
+## Why This Concept Exists
+
+Linear regression is the simplest way to answer a very common question:
+"given x, what do I expect y to be?" It assumes the relationship between
+the two is a straight line, and it finds the line that best fits observed
+data.
+
+## Real-World Analogy
+
+Imagine plotting house size against price for a hundred homes in the same
+neighborhood. The points won't fall on a perfect line — a house's price
+depends on more than just size — but a straight line through the middle of
+the cloud of points still gives a useful estimate for a new house's price.
+
+## Deep Technical Explanation
+
+A linear model predicts `y = slope * x + intercept`. The **loss function**
+measures how wrong that prediction is across every data point, usually as
+**mean squared error (MSE)**: the average of the squared vertical distance
+between each point and the line.
+
+**Gradient descent** finds the slope and intercept that minimize this loss.
+At every step, it computes the *gradient* — the direction the loss
+increases fastest — and moves the parameters a small distance in the
+opposite direction. The **learning rate** controls how big that step is:
+too small and training crawls, too large and it can overshoot and diverge.
+
+**R² (R-squared)** describes how much of the variation in y is explained by
+the line, from 0 (no better than guessing the average) to 1 (a perfect
+fit).
+
+## Tradeoffs
+
+- A **higher learning rate** converges faster but risks oscillating past
+  the minimum instead of settling into it.
+- Linear regression assumes a **linear relationship** — it will fit a
+  straight line through data that actually curves, and the loss will never
+  reach zero no matter how long you train.
+- More **noise** in the data raises the achievable loss floor; even the
+  best possible line still has irreducible error from the noise.
+
+## Common Interview Questions
+
+1. What does the learning rate control, and what happens if it's too high?
+2. Why do we square the errors in mean squared error instead of just
+   averaging them directly?
+3. What does an R² of 0.9 mean in plain terms?
+4. When would linear regression be a poor choice of model?
+
+## Summary
+
+Linear regression fits a straight line by minimizing mean squared error.
+Gradient descent gets there iteratively: measure the loss, compute the
+gradient, take a small step, and repeat until the line converges.

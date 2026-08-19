@@ -1,0 +1,111 @@
+## Why This Concept Exists
+
+A single database server is a single point of failure: if it crashes, every
+service that depends on it goes down. It is also a throughput bottleneck —
+one machine can only handle so many reads and writes per second. Database
+replication copies data across multiple servers so the system can survive
+hardware failures and spread read traffic across replicas.
+
+## Real-World Analogy
+
+A newspaper editor writes tomorrow's front page (the leader). Copies of that
+page are printed and delivered to thousands of newsstands (followers). Readers
+get their news from whichever newsstand is closest, so no single stand is
+overwhelmed. If one stand burns down, readers simply walk to the next one.
+But if the editor's office burns down, someone at a newsstand must be
+promoted to editor before any new stories can be published — that promotion
+process is called **failover**.
+
+## Deep Technical Explanation
+
+The most common topology is **leader/follower** (also called primary/replica
+or master/slave). One node — the **leader** — accepts all writes. It then
+streams a **replication log** (sometimes called a write-ahead log or binlog)
+to one or more **follower** nodes, which replay those writes in order.
+
+Reads can be served by any replica, which allows the system to scale read
+throughput almost linearly by adding followers. Writes, however, still
+funnel through the single leader.
+
+### Synchronous vs Asynchronous Replication
+
+- **Synchronous replication** waits for at least one follower to acknowledge
+  a write before the leader confirms it to the client. This guarantees that
+  the follower has an up-to-date copy, but it slows down every write and
+  makes the leader unavailable if the synchronous follower is unreachable.
+- **Asynchronous replication** lets the leader confirm the write immediately
+  and streams changes to followers in the background. Writes are fast, but
+  if the leader crashes before a follower receives the latest changes, those
+  writes are lost.
+- **Semi-synchronous** is a compromise: one follower is synchronous (to
+  guarantee durability on at least two nodes), and the rest are asynchronous
+  (to avoid slowing down every write for every replica).
+
+### Replication Lag
+
+Because asynchronous followers apply changes with a delay, a client that
+writes to the leader and then reads from a follower may not see its own
+write — a problem called **read-after-write inconsistency**. Common
+mitigations include:
+
+1. **Read-your-own-writes**: route the writing client's subsequent reads
+   back to the leader for a short window after the write.
+2. **Monotonic reads**: pin a client to one replica so it never sees time
+   go backward.
+3. **Causal consistency**: track causal dependencies so that related events
+   are always seen in order.
+
+### Failover
+
+When the leader fails, a follower must be promoted. Automated failover
+typically works by:
+
+1. Followers and a monitor detect the leader is unreachable (via heartbeats).
+2. An election or quorum selects the most up-to-date follower.
+3. Clients and remaining followers are redirected to the new leader.
+
+This process is tricky: if two nodes both believe they are the leader (a
+**split-brain**), conflicting writes can occur and data can diverge. Systems
+guard against split brain using fencing tokens, STONITH (shoot the other
+node in the head), or consensus protocols like Raft.
+
+### Multi-Leader and Leaderless Replication
+
+- **Multi-leader** replication allows writes on more than one node (useful
+  for multi-datacenter setups), but requires conflict resolution — e.g.,
+  last-write-wins, application-level merge, or CRDTs.
+- **Leaderless** replication (as in Amazon Dynamo or Apache Cassandra)
+  sends writes to multiple nodes simultaneously and uses quorum reads
+  (R + W > N) to ensure consistency.
+
+## Tradeoffs
+
+- **More replicas** increase read throughput and fault tolerance, but also
+  increase replication lag and the operational burden of managing nodes.
+- **Synchronous replication** guarantees durability at the cost of latency
+  and availability; **asynchronous** replication is faster but risks data
+  loss on leader failure.
+- **Automated failover** reduces downtime but can trigger split-brain if
+  not carefully implemented. Manual failover is safer but slower.
+- **Multi-leader** setups improve write availability across regions but
+  introduce conflict resolution complexity.
+
+## Common Interview Questions
+
+1. What is the difference between synchronous and asynchronous replication,
+   and when would you choose each?
+2. How does a system detect and recover from a split-brain scenario?
+3. A user writes a comment and immediately refreshes the page but doesn't
+   see it. What is happening and how do you fix it?
+4. How would you design replication for a service that operates across
+   three geographically distant data centers?
+5. What are the tradeoffs between leader/follower and leaderless replication?
+
+## Summary
+
+Database replication copies data across multiple servers to survive failures
+and scale reads. The leader/follower model is the most common: one node
+accepts writes and streams changes to read replicas. The choice between
+synchronous and asynchronous replication determines the balance between
+durability and performance, and careful failover design prevents split-brain
+from corrupting data.

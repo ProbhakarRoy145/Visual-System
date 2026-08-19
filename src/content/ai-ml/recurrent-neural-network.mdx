@@ -1,0 +1,58 @@
+## Why This Concept Exists
+
+Many real-world data types are sequential — text, speech, time series, music, DNA. The meaning of an element depends on what came before it. Feedforward networks process each input independently, with no memory of previous inputs. Recurrent Neural Networks maintain a **hidden state** that carries information from previous time steps, allowing them to model temporal dependencies and process sequences of variable length.
+
+## Real-World Analogy
+
+Reading a sentence is sequential. When you reach the word "bank," your interpretation depends on the previous words — "river bank" vs. "savings bank." Your brain maintains a running context (hidden state) that updates with each word, influencing how you interpret the next. An RNN works the same way: it reads one token at a time, updating an internal state that encodes everything it has seen so far.
+
+## Deep Technical Explanation
+
+At each time step t, an RNN takes two inputs: the current input xₜ and the previous hidden state hₜ₋₁. It computes a new hidden state:
+
+```
+hₜ = tanh(Wₓₓ xₜ + Wₕₕ hₜ₋₁ + b)
+```
+
+The same weight matrices (Wₓₓ, Wₕₕ) are applied at every time step — this is weight sharing across time. The output at each step can be derived from hₜ.
+
+**Sequence modeling tasks**:
+- **Many-to-one**: read a sequence, produce a single output (sentiment classification).
+- **One-to-many**: take a single input, produce a sequence (image captioning).
+- **Many-to-many**: input and output are both sequences (translation, tagging).
+
+**Vanishing gradients**: during backpropagation through time (BPTT), gradients are multiplied by Wₕₕ at each time step. If the largest eigenvalue of Wₕₕ is less than 1, gradients shrink exponentially over long sequences — the network cannot learn dependencies more than a few steps back. This is the fundamental limitation of vanilla RNNs.
+
+**LSTM (Long Short-Term Memory)** solves this with a **cell state** — a separate memory highway — and three gates that control information flow:
+
+- **Forget gate**: decides what to erase from the cell state. `fₜ = σ(Wf · [hₜ₋₁, xₜ] + bf)`
+- **Input gate**: decides what new information to write. `iₜ = σ(Wi · [hₜ₋₁, xₜ] + bi)`
+- **Output gate**: decides what part of the cell state to expose as the hidden state. `oₜ = σ(Wo · [hₜ₋₁, xₜ] + bo)`
+
+The cell state update: `Cₜ = fₜ ⊙ Cₜ₋₁ + iₜ ⊙ tanh(Wc · [hₜ₋₁, xₜ] + bc)`
+
+The cell state can carry information unchanged across many steps (when the forget gate is near 1 and the input gate is near 0), solving the vanishing gradient problem.
+
+**GRU (Gated Recurrent Unit)** is a simplified variant with two gates (reset and update) and no separate cell state. It matches LSTM performance on many tasks with fewer parameters.
+
+**Bidirectional RNNs** process the sequence in both directions — left-to-right and right-to-left — and concatenate the hidden states. This gives each position context from both past and future, useful for tasks like named entity recognition where the meaning of a word depends on surrounding context in both directions.
+
+## Tradeoffs
+
+- **Sequential computation**: each step depends on the previous, preventing parallelization across time steps. This makes RNNs slower to train than Transformers on long sequences.
+- **Vanishing gradients** limit vanilla RNNs to short-range dependencies. LSTMs and GRUs mitigate but don't fully eliminate this for very long sequences.
+- **LSTMs** are more expressive but have 4× the parameters of a vanilla RNN (four weight matrices instead of one), increasing computation and memory.
+- **Bidirectional RNNs** cannot be used for autoregressive generation (you can't look at the future when predicting it), but excel at understanding tasks.
+- For many sequence tasks, **Transformers have largely replaced RNNs** due to parallelism and better long-range modeling, but RNNs remain relevant for streaming applications and when computational resources are constrained.
+
+## Common Interview Questions
+
+1. What is the hidden state in an RNN, and how does it enable sequence modeling?
+2. Explain the vanishing gradient problem in RNNs and how LSTM addresses it.
+3. What do the forget, input, and output gates in an LSTM control?
+4. When would you use a bidirectional RNN vs. a unidirectional one?
+5. Compare GRU and LSTM — what are the tradeoffs?
+
+## Summary
+
+Recurrent Neural Networks process sequences by maintaining a hidden state that updates at each time step. Vanilla RNNs suffer from vanishing gradients on long sequences; LSTMs solve this with gated memory cells that can carry information over many steps. Bidirectional variants capture context from both directions. Though largely superseded by Transformers for many tasks, RNNs remain foundational to understanding sequence modeling.

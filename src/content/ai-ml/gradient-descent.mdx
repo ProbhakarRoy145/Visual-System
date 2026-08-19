@@ -1,0 +1,55 @@
+## Why This Concept Exists
+
+Most machine learning models have parameters — weights, biases, coefficients — that need to be tuned so the model's predictions match reality. Gradient descent is the workhorse optimization algorithm that does this tuning: it starts with random parameters, measures how wrong they are, and nudges them toward better values one small step at a time.
+
+## Real-World Analogy
+
+You're blindfolded on a hilly landscape, trying to reach the lowest valley. You can feel the slope of the ground beneath your feet. At each step you walk downhill in the steepest direction. If you take tiny steps you'll eventually reach the bottom, but it takes forever. If you take huge leaps you might overshoot the valley and end up on the opposite hillside, bouncing back and forth without settling.
+
+## Deep Technical Explanation
+
+The model's loss function maps every possible combination of parameters to a single number — how wrong the model is. This creates a **loss landscape**: a surface where the height at any point is the loss for that set of parameters. Gradient descent navigates this surface to find a low point.
+
+The **gradient** is a vector of partial derivatives, one per parameter. It points in the direction of steepest *increase*, so the algorithm moves in the opposite direction:
+
+```
+θ_new = θ_old − learning_rate × ∇L(θ_old)
+```
+
+**Batch gradient descent** computes the gradient using the entire training set on every step. The gradient is accurate but each step is expensive when the dataset is large.
+
+**Stochastic gradient descent (SGD)** uses a single randomly chosen example per step. The gradient is noisy — it may not point exactly downhill — but each step is cheap, and the noise can actually help escape shallow local minima.
+
+**Mini-batch gradient descent** splits the difference: compute the gradient on a small random subset (typically 32–512 examples). This balances the accuracy of batch with the speed and noise benefits of SGD, and it maps well to GPU hardware that processes data in parallel blocks.
+
+**Momentum** smooths the path by adding a fraction of the previous step's direction to the current step. This accelerates the optimizer through flat regions and dampens oscillation across narrow valleys. The update becomes:
+
+```
+v_new = β × v_old + ∇L(θ)
+θ_new = θ_old − learning_rate × v_new
+```
+
+where β (typically 0.9) controls how much history to carry forward.
+
+**Local minima** are valleys that are not the deepest overall — the optimizer can get trapped there. **Saddle points** are spots where the surface curves up in some directions and down in others; the gradient is zero so the optimizer stalls. In practice, saddle points are a bigger problem than local minima in high-dimensional spaces, because true local minima become exponentially rare as dimensions increase.
+
+**Convergence criteria** decide when to stop: when the loss changes by less than a tiny threshold between steps, when the gradient magnitude drops below a limit, or after a fixed number of epochs. Early stopping — halting when validation loss starts rising — also acts as a regularizer.
+
+## Tradeoffs
+
+- A **large learning rate** speeds convergence but risks overshooting and diverging. A **small learning rate** is more stable but may take impractically long or get stuck in a poor local region.
+- **Batch gradient descent** gives a clean gradient signal but is slow on large datasets; **SGD** is fast per step but noisy, which can make the path erratic.
+- **Momentum** helps escape plateaus and smooth noisy gradients, but introduces a new hyperparameter (β) and can overshoot if set too high.
+- In high-dimensional models (millions of parameters), the loss landscape has many saddle points. Adaptive optimizers like Adam combine momentum with per-parameter learning rates to handle this, at the cost of more memory per parameter.
+
+## Common Interview Questions
+
+1. What is the difference between batch, mini-batch, and stochastic gradient descent?
+2. How does the learning rate affect convergence, and what goes wrong at extremes?
+3. What is a saddle point, and why is it more problematic than a local minimum in high-dimensional spaces?
+4. How does momentum improve vanilla gradient descent?
+5. Name two criteria you could use to decide when to stop training.
+
+## Summary
+
+Gradient descent iteratively reduces a model's loss by moving parameters opposite to the gradient. Variants — batch, mini-batch, and SGD — trade off gradient accuracy against computation cost. Momentum, adaptive learning rates, and careful convergence criteria turn a simple idea into a practical optimizer for models with millions of parameters.

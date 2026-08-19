@@ -1,0 +1,56 @@
+## Why This Concept Exists
+
+Directly instantiating objects with `new` scatters creation logic across the codebase and tightly couples consumers to specific classes. When the creation process is complex, conditional, or likely to change, the **Factory pattern** centralizes object construction behind a method or class, decoupling the client from the concrete types it uses.
+
+## Real-World Analogy
+
+Think of ordering a meal at a restaurant. You tell the waiter "I'll have the pasta." You don't walk into the kitchen, pick the pot, boil water, and choose the noodle brand. The **kitchen is the factory**—it knows how to construct the object you requested. You just specify *what* you want, not *how* it's made.
+
+## Deep Technical Explanation
+
+There are two common variants:
+
+**Factory Method:** A base class defines an abstract method for creating an object. Subclasses override it to produce different types.
+
+```
+abstract class NotificationFactory {
+  abstract createNotification(): Notification;
+
+  send(message: string) {
+    const notification = this.createNotification();
+    notification.deliver(message);
+  }
+}
+
+class EmailNotificationFactory extends NotificationFactory {
+  createNotification() { return new EmailNotification(); }
+}
+
+class SmsNotificationFactory extends NotificationFactory {
+  createNotification() { return new SmsNotification(); }
+}
+```
+
+**Abstract Factory:** Provides an interface for creating families of related objects. A `UIFactory` might produce `Button`, `Checkbox`, and `Modal` components that all share a consistent theme (Material, Fluent, etc.).
+
+**Simple Factory** (not a GoF pattern but widely used): A single static method with a switch/map that returns the right instance based on input. Common in configuration-driven systems.
+
+Factories shine when object creation involves **reading config**, **resolving dependencies**, **pooling instances**, or **selecting implementations based on environment** (e.g., `MockPaymentGateway` in test, `StripeGateway` in production).
+
+## Tradeoffs
+
+- **Adds indirection**—callers no longer see exactly which class is instantiated, which can complicate debugging.
+- **Excellent for testing**—swap factory output with mocks without changing consumer code.
+- **Can become a god class** if a simple factory accumulates too many branches; consider pairing with a registry pattern.
+- **Overkill for trivial cases**—if a class has a simple constructor and no variants, a factory just adds noise.
+
+## Common Interview Questions
+
+1. What's the difference between Factory Method and Abstract Factory?
+2. How would you use a factory to support multiple database drivers in an application?
+3. When should you prefer dependency injection over a factory?
+4. How does the Factory pattern support the Open/Closed Principle?
+
+## Summary
+
+The Factory pattern **delegates object creation** to dedicated methods or classes, decoupling clients from concrete implementations. Whether through a factory method, abstract factory, or simple factory function, it centralizes and encapsulates construction logic—making the system more testable, extensible, and aligned with SOLID principles.

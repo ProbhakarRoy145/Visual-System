@@ -1,0 +1,54 @@
+## Why This Concept Exists
+
+A single server can only handle a finite number of simultaneous connections
+before its CPU, memory, or network bandwidth becomes the bottleneck. Rather
+than buying one enormous machine, most systems run several smaller servers
+and place a **load balancer** in front of them so the pool can grow
+horizontally as traffic grows.
+
+## Real-World Analogy
+
+Think of a coffee shop with three baristas. Instead of one line per barista
+(where a slow order blocks everyone behind it), customers join a single
+line and a host directs each customer to the next available barista. The
+load balancer is that host.
+
+## Deep Technical Explanation
+
+A load balancer sits between clients and a pool of servers. For every
+incoming request it must decide:
+
+- **Which server should handle this request?** — a routing algorithm such as
+  round robin, least connections, or IP hashing.
+- **Is that server still healthy?** — active health checks (periodic pings)
+  or passive health checks (watching for failed responses) remove unhealthy
+  servers from rotation automatically.
+- **Layer 4 vs Layer 7** — L4 load balancers route based on IP and port
+  without inspecting the request; L7 load balancers understand HTTP and can
+  route based on path, headers, or cookies.
+
+## Tradeoffs
+
+- **Round robin** is simple and fair when servers are similar in capacity,
+  but ignores current load.
+- **Least connections** adapts to uneven load but requires the load
+  balancer to track connection state.
+- **Sticky sessions** (routing a user to the same server) simplify
+  in-memory session storage but reduce flexibility during failover.
+- A load balancer is also a **single point of failure** unless it is itself
+  deployed redundantly (e.g. with DNS round robin or a floating IP).
+
+## Common Interview Questions
+
+1. How would you design a load balancer for a service handling 1 million
+   requests per second?
+2. What is the difference between L4 and L7 load balancing?
+3. How does a load balancer detect and recover from a failed server?
+4. When would you choose least-connections over round robin?
+
+## Summary
+
+A load balancer turns a single point of failure into a horizontally
+scalable pool of servers. It chooses a routing strategy, continuously
+verifies server health, and reroutes traffic the moment a server becomes
+unavailable — all without the client ever noticing.

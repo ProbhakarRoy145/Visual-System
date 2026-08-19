@@ -1,0 +1,66 @@
+## Why This Concept Exists
+
+Sometimes you need to treat operations as first-class objects—queue them, log them, undo them, or execute them later. Directly calling methods scatters invocation logic and makes features like undo/redo, macro recording, or transactional batching nearly impossible to implement cleanly. The **Command pattern** encapsulates a request as an object, decoupling the sender of the request from the object that performs it.
+
+## Real-World Analogy
+
+Think of a restaurant order ticket. The waiter writes down your order (the **command object**), clips it on the kitchen rail (the **queue**), and the chef executes it when ready. The waiter doesn't cook; the chef doesn't take orders. The ticket can be reviewed, modified, or cancelled before execution. It's a self-contained, portable unit of work.
+
+## Deep Technical Explanation
+
+The pattern has four roles: **Command** (interface with an `execute` method), **Concrete Command** (implements execution and stores the receiver), **Receiver** (the object that performs the actual work), and **Invoker** (triggers the command without knowing what it does).
+
+```
+interface Command {
+  execute(): void;
+  undo(): void;
+}
+
+class AddTextCommand implements Command {
+  constructor(
+    private editor: TextEditor,
+    private text: string,
+    private position: number
+  ) {}
+
+  execute() { this.editor.insertAt(this.position, this.text); }
+  undo() { this.editor.deleteRange(this.position, this.text.length); }
+}
+
+class CommandHistory {
+  private stack: Command[] = [];
+
+  executeCommand(cmd: Command) {
+    cmd.execute();
+    this.stack.push(cmd);
+  }
+
+  undoLast() {
+    const cmd = this.stack.pop();
+    cmd?.undo();
+  }
+}
+```
+
+Commands can be **queued** for deferred execution, **serialized** for replay or auditing, **composed** into macros (a command that executes a list of commands), or **batched** into transactions that succeed or fail atomically.
+
+Real-world applications include **text editor undo/redo**, **Redux actions**, **database migrations**, **job queues** (Bull, Celery), **keyboard shortcut bindings**, and **CQRS** (Command Query Responsibility Segregation) in distributed systems.
+
+## Tradeoffs
+
+- **Undo/redo becomes trivial**—each command knows how to reverse itself.
+- **Decouples sender from receiver**—invokers don't know what command they're triggering.
+- **Serializable operations** enable logging, auditing, and replaying user actions.
+- **More classes**—every action becomes its own command class, which adds boilerplate.
+- **State management for undo** can be complex when commands have side effects on external systems.
+
+## Common Interview Questions
+
+1. How would you implement undo/redo in a text editor using the Command pattern?
+2. What's the relationship between the Command pattern and CQRS?
+3. How do you handle commands that can't be undone (e.g., sending an email)?
+4. How does Redux's action/dispatch model relate to the Command pattern?
+
+## Summary
+
+The Command pattern **encapsulates requests as objects**, enabling deferred execution, undo/redo, queuing, logging, and transactional batching. By decoupling the requester from the executor, it turns operations into portable, composable units of work—making it foundational for text editors, job queues, event sourcing, and any system that needs to treat actions as data.

@@ -1,0 +1,109 @@
+## Why This Concept Exists
+
+When one service calls another directly, both must be running at the same
+time, and the caller blocks until the callee responds. If the callee is slow
+or down, the caller suffers too. A message queue decouples services by
+placing an intermediary buffer between them: the sender drops a message into
+the queue and moves on, and the receiver processes it whenever it is ready.
+
+## Real-World Analogy
+
+A restaurant kitchen uses an order ticket rail. Waiters clip tickets to the
+rail (produce messages) and move on to the next table — they never stand in
+the kitchen waiting. Cooks pull tickets from the rail (consume messages) at
+their own pace. If the kitchen falls behind, tickets accumulate on the rail
+instead of causing waiters to freeze. If a cook calls in sick, the remaining
+cooks just work through the backlog. The rail is the message queue.
+
+## Deep Technical Explanation
+
+A message queue has three core actors:
+
+1. **Producers** — services that publish messages into the queue.
+2. **Queue (broker)** — the durable buffer that stores messages until they
+   are consumed. Examples include RabbitMQ, Apache Kafka, Amazon SQS, and
+   Redis Streams.
+3. **Consumers** — services that read and process messages from the queue.
+
+### Topics vs Queues
+
+- A **queue** delivers each message to exactly one consumer (point-to-point).
+  Multiple consumers on the same queue compete for messages, providing load
+  balancing.
+- A **topic** (or pub/sub channel) delivers each message to every subscriber.
+  This is useful for broadcasting events — e.g., "order placed" — to
+  multiple downstream services (inventory, billing, notifications) at once.
+
+### Delivery Guarantees
+
+- **At-most-once**: the broker delivers the message and immediately removes
+  it. If the consumer crashes before processing, the message is lost. Fast
+  but unreliable.
+- **At-least-once**: the broker keeps the message until the consumer
+  acknowledges it. If the consumer crashes, the broker redelivers. The
+  consumer must be **idempotent** — processing the same message twice
+  should produce the same result.
+- **Exactly-once**: the hardest guarantee. Typically achieved through a
+  combination of idempotent consumers and transactional writes (e.g.,
+  Kafka's transactional producer + consumer offsets committed atomically
+  with processing).
+
+### Backpressure
+
+When producers emit messages faster than consumers can process them, the
+queue grows. Without limits, the broker eventually runs out of memory or
+disk. Backpressure mechanisms include:
+
+- **Bounded queues** that reject or block producers when full.
+- **Rate limiting** on the producer side.
+- **Auto-scaling** consumers to match the arrival rate.
+- **Flow control** protocols where the broker signals producers to slow
+  down.
+
+### Dead Letter Queues (DLQ)
+
+When a message fails processing repeatedly (e.g., malformed payload, bug in
+the consumer), it should not block the rest of the queue forever. After a
+configurable number of retries, the broker moves the message to a **dead
+letter queue** — a separate queue for poison messages. Engineers can inspect
+the DLQ, fix the issue, and replay messages when ready.
+
+### Ordering Guarantees
+
+- A single-partition queue preserves strict FIFO order.
+- A partitioned topic (like Kafka) guarantees order only within a partition.
+  Messages with the same partition key are routed to the same partition,
+  so related messages (e.g., all events for one user) stay ordered.
+
+## Tradeoffs
+
+- **Decoupling** producers and consumers improves resilience, but adds
+  operational complexity: you now have a broker to deploy, monitor, and
+  scale.
+- **At-least-once** delivery is the most common default, but it requires
+  idempotent consumers, which can complicate business logic.
+- **Exactly-once** semantics are expensive and constrain throughput; most
+  systems accept at-least-once with idempotency instead.
+- **Large backlogs** absorb traffic spikes, but if consumers never catch
+  up, the queue becomes a memory and storage liability.
+- **Ordering** across partitions is expensive; designing partition keys
+  carefully avoids ordering bugs without sacrificing parallelism.
+
+## Common Interview Questions
+
+1. How would you design an order processing pipeline using a message queue?
+2. What is the difference between at-least-once and exactly-once delivery,
+   and why is exactly-once so hard?
+3. How do you handle a poison message that crashes consumers repeatedly?
+4. When would you choose a message queue over a synchronous REST call?
+5. How does Kafka achieve high throughput while preserving per-partition
+   ordering?
+
+## Summary
+
+A message queue decouples producers and consumers by buffering messages in a
+durable broker. Delivery guarantees range from at-most-once (fast, lossy) to
+exactly-once (slow, complex), with at-least-once plus idempotent consumers
+being the pragmatic default. Dead letter queues handle poison messages, and
+backpressure mechanisms prevent runaway queue growth. The queue-vs-topic
+distinction determines whether messages are load-balanced or broadcast.

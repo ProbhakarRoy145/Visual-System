@@ -1,0 +1,48 @@
+## Why This Concept Exists
+
+Real-world datasets often have hundreds or thousands of features, many of which are correlated or redundant. High dimensionality makes visualization impossible, slows algorithms, and can degrade model performance (curse of dimensionality). Principal Component Analysis reduces dimensionality by finding new axes — principal components — that capture the maximum variance in fewer dimensions, compressing the data while preserving as much information as possible.
+
+## Real-World Analogy
+
+Imagine photographing a 3D sculpture. Each photo is a 2D projection that captures some information about the shape. PCA finds the camera angle that shows the most variation in the sculpture's outline — the most "informative" 2D view. The first principal component is the best single angle; adding a second (perpendicular) angle captures the next most variation; together they give a richer view than any random pair of angles.
+
+## Deep Technical Explanation
+
+PCA works by identifying the directions (axes) in feature space along which the data varies most.
+
+**Step 1 — Center the data**: subtract the mean of each feature so the data is centered at the origin.
+
+**Step 2 — Compute the covariance matrix**: the d×d matrix where entry (i, j) is the covariance between feature i and feature j. This encodes how features vary together.
+
+**Step 3 — Eigendecomposition**: compute the eigenvalues and eigenvectors of the covariance matrix. Each **eigenvector** defines a principal component direction; its corresponding **eigenvalue** measures how much variance lies along that direction.
+
+**Step 4 — Sort and select**: sort eigenvectors by eigenvalue (largest first). The first eigenvector is the direction of maximum variance; the second is the direction of maximum remaining variance orthogonal to the first; and so on. Select the top k components to reduce from d dimensions to k.
+
+**Step 5 — Project**: multiply the centered data by the matrix of selected eigenvectors to get the k-dimensional representation.
+
+**Variance explained ratio**: for each component, its eigenvalue divided by the sum of all eigenvalues gives the fraction of total variance it captures. If the first two components explain 95% of the variance, you can safely discard the rest.
+
+**Scree plot**: a graph of eigenvalues (or variance explained) vs. component number. A sharp drop-off ("elbow") suggests how many components to keep — those before the elbow are informative; those after contribute little.
+
+Mathematically, PCA is equivalent to finding the rank-k matrix that minimizes the squared reconstruction error — the Frobenius norm of the difference between the original and reconstructed data.
+
+## Tradeoffs
+
+- **Effective compression**: often 90%+ of variance can be captured in far fewer dimensions than the original, speeding up downstream algorithms and enabling visualization.
+- **Linear method**: PCA finds linear combinations of features. It cannot capture non-linear structure (manifolds). Kernel PCA or autoencoders handle non-linear cases.
+- **Interpretability loss**: principal components are linear combinations of all original features, making them harder to interpret than the original features. A component might be "0.4 × height + 0.7 × weight − 0.3 × age" — not a single meaningful quantity.
+- **Sensitive to scaling**: if features have different units or magnitudes, PCA will be dominated by the feature with the largest variance. Always standardize features first (zero mean, unit variance).
+- **Assumes variance = importance**: PCA preserves directions of high variance, but high-variance directions are not always the most informative for a specific task. Supervised methods (like LDA) consider class labels.
+- Computational cost is O(d²n + d³) — the covariance matrix computation and eigendecomposition — which can be expensive for very high-dimensional data. Randomized PCA and incremental PCA address this.
+
+## Common Interview Questions
+
+1. What do eigenvalues and eigenvectors represent in PCA?
+2. How do you decide how many principal components to keep?
+3. Why must you standardize features before applying PCA?
+4. What is the difference between PCA and feature selection?
+5. When would PCA fail to find useful structure in data?
+
+## Summary
+
+PCA reduces dimensionality by projecting data onto the directions of maximum variance, found via eigendecomposition of the covariance matrix. The variance explained ratio and scree plot guide how many components to retain. It is fast and effective for linear structure but requires standardized features and cannot capture non-linear relationships.

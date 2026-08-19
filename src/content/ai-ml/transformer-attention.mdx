@@ -1,0 +1,54 @@
+## Why This Concept Exists
+
+Recurrent networks process sequences one token at a time, which is slow and makes it hard to connect information across long distances. The Transformer architecture, introduced in "Attention Is All You Need" (2017), replaces recurrence with **attention** — a mechanism that lets every position in a sequence look at every other position in parallel. This is the foundation of GPT, BERT, and virtually all modern large language models.
+
+## Real-World Analogy
+
+Imagine reading a legal contract. When you encounter the word "it" in paragraph five, you scan backward through the document to figure out what "it" refers to — maybe a clause from paragraph two. You don't re-read every paragraph sequentially; you jump directly to the relevant part based on context. Attention works the same way: each word queries the entire sequence and focuses on the parts that matter most for its meaning.
+
+## Deep Technical Explanation
+
+**Self-attention** lets each token in a sequence compute a weighted combination of all tokens in the same sequence, where the weights reflect relevance.
+
+For each token, the model produces three vectors by multiplying the token's embedding by learned weight matrices:
+
+- **Query (Q)**: "what am I looking for?"
+- **Key (K)**: "what do I contain?"
+- **Value (V)**: "what information do I carry?"
+
+The attention score between two tokens is the dot product of one token's Query with another's Key. High scores mean high relevance.
+
+**Scaled dot-product attention** divides by √dₖ (the dimension of the key vectors) before applying softmax, preventing the dot products from growing large enough to push softmax into regions where its gradients are tiny:
+
+```
+Attention(Q, K, V) = softmax(Q × Kᵀ / √dₖ) × V
+```
+
+**Softmax** converts the raw scores into a probability distribution — a set of positive weights that sum to 1 — so each token's output is a weighted average of all Value vectors.
+
+**Multi-head attention** runs several attention operations in parallel, each with its own Q, K, V weight matrices. Different heads can learn different types of relationships — one head might attend to syntactic structure, another to semantic similarity. The outputs of all heads are concatenated and projected through a linear layer.
+
+**Positional encoding** injects information about token order, since attention itself is permutation-invariant — it doesn't inherently know that word 3 comes before word 7. The original Transformer uses sinusoidal functions of different frequencies; modern variants often use learned embeddings or rotary positional encodings (RoPE).
+
+**Self-attention vs. cross-attention**: in self-attention, Q, K, and V all come from the same sequence (e.g., the encoder processing an input sentence). In **cross-attention**, Q comes from one sequence (the decoder) and K, V come from another (the encoder output). This is how a translation model attends to the source sentence while generating the target sentence.
+
+## Tradeoffs
+
+- Self-attention has **O(n²)** complexity in sequence length because every token attends to every other token. This limits the practical context window; long documents require techniques like sparse attention or sliding-window attention.
+- **Multi-head attention** increases representational power but multiplies the number of parameters and computation proportionally with the number of heads.
+- Transformers have no built-in notion of order — they depend entirely on positional encodings, and the choice of encoding scheme affects how well the model handles sequences longer than those seen during training.
+- Attention weights are sometimes interpretable — you can visualize which tokens attend to which — but this interpretability is shallow and can be misleading for understanding the model's reasoning.
+- Transformers require large datasets and substantial compute to train effectively. For small datasets, simpler architectures may generalize better.
+
+## Common Interview Questions
+
+1. What are Query, Key, and Value, and how do they interact in attention?
+2. Why is the dot product scaled by √dₖ before softmax?
+3. What does multi-head attention achieve that single-head attention cannot?
+4. How does the Transformer handle token order without recurrence?
+5. What is the difference between self-attention and cross-attention?
+6. Why is self-attention O(n²), and what are approaches to reduce this cost?
+
+## Summary
+
+The Transformer replaces sequential processing with attention: each token computes Query, Key, and Value vectors, then attends to all other tokens via scaled dot-product similarity. Multi-head attention captures multiple types of relationships in parallel. Positional encodings supply order information. This architecture enables massive parallelism and is the backbone of modern language and vision models.

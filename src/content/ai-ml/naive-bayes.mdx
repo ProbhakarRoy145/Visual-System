@@ -1,0 +1,59 @@
+## Why This Concept Exists
+
+Classifying text — spam detection, sentiment analysis, topic categorization — requires a model that handles high-dimensional sparse data efficiently. Naive Bayes applies Bayes' theorem with a simplifying assumption (feature independence) to compute class probabilities directly. Despite its "naive" assumption being almost never true in practice, it works remarkably well for text and other high-dimensional problems, trains in a single pass, and scales to very large datasets.
+
+## Real-World Analogy
+
+A detective solving a case doesn't wait to establish how every clue relates to every other clue. Instead, they estimate: "Given this is a robbery, how likely is a broken window? How likely are missing valuables? How likely is a forced lock?" They treat each piece of evidence independently and multiply the probabilities. If the product for "robbery" is much higher than for "accident," they conclude robbery. Naive Bayes works the same way — each feature contributes independently to the classification.
+
+## Deep Technical Explanation
+
+**Bayes' theorem** relates the probability of a class given the observed features:
+
+```
+P(class | features) = P(features | class) × P(class) / P(features)
+```
+
+Since P(features) is the same for all classes, classification reduces to finding the class that maximizes `P(features | class) × P(class)`.
+
+The **naive independence assumption** simplifies `P(features | class)`:
+
+```
+P(x₁, x₂, ..., xₙ | class) = P(x₁ | class) × P(x₂ | class) × ... × P(xₙ | class)
+```
+
+Each feature's contribution to the class probability is computed independently. This is "naive" because features are rarely truly independent (e.g., the word "free" and the word "offer" both appear more often in spam, and they tend to co-occur), but the simplification makes computation tractable and often produces good classification boundaries despite violated assumptions.
+
+**Variants** differ in how they model P(xᵢ | class):
+
+- **Multinomial Naive Bayes**: models features as word counts or frequencies. Used for text classification where each feature is how often a word appears in a document. Well-suited for bag-of-words representations.
+- **Gaussian Naive Bayes**: assumes each feature follows a normal distribution within each class. Used for continuous features. Estimates mean and variance per feature per class from training data.
+- **Bernoulli Naive Bayes**: models features as binary (present/absent). Used for binary feature vectors, like whether a word appears in a document regardless of count.
+
+**Text classification example**: to classify an email as spam or not-spam, Multinomial NB computes:
+- P(spam): the prior probability (fraction of training emails that are spam).
+- P(word | spam): for each word in the email, how often that word appears in spam emails (with Laplace smoothing to handle unseen words).
+- Multiply all terms together; compare spam score to not-spam score.
+
+**Laplace smoothing** (add-one smoothing) prevents zero probabilities for words not seen in training for a particular class — a single unseen word would otherwise zero out the entire product.
+
+## Tradeoffs
+
+- **Extremely fast** to train (single pass, counting) and predict (multiply probabilities). Scales to millions of features and documents.
+- Works well with **high-dimensional sparse data** like text, where the independence assumption is most benign.
+- The independence assumption means it **cannot model feature interactions**. "New York" as a bigram is lost if features are individual words.
+- Produces **poorly calibrated probabilities** — the predicted probabilities tend to be pushed toward 0 and 1. The ranking of predictions is often good, but the absolute probability values are unreliable.
+- **Continuous features** require choosing a distribution (Gaussian) or discretizing, which adds assumptions.
+- Despite theoretical limitations, it is a strong baseline that frequently outperforms more complex models on small datasets or with limited training time.
+
+## Common Interview Questions
+
+1. What is the "naive" assumption in Naive Bayes, and why does the algorithm still work well in practice?
+2. Explain Bayes' theorem and how it applies to classification.
+3. What is Laplace smoothing and why is it necessary?
+4. When would you choose Multinomial vs. Gaussian Naive Bayes?
+5. Why is Naive Bayes particularly well-suited for text classification?
+
+## Summary
+
+Naive Bayes applies Bayes' theorem with an independence assumption to classify data by computing class probabilities from individual feature likelihoods. It is fast, simple, and effective for text classification and other high-dimensional problems. Despite its naive assumption, it remains a competitive baseline due to its speed, scalability, and surprising accuracy.

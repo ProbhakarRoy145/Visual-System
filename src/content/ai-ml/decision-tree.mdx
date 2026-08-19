@@ -1,0 +1,46 @@
+## Why This Concept Exists
+
+Decision trees answer classification and regression questions by learning a series of if-then rules directly from data. They recursively split the feature space into regions, choosing at each step the split that best separates the classes. The result is a flowchart-like model that is easy to visualize, explain, and interpret — making it one of the most popular algorithms for tabular data.
+
+## Real-World Analogy
+
+A doctor diagnosing a patient asks a series of yes/no questions: "Is the fever above 101°F?" → "Has the cough lasted more than a week?" → "Is there chest pain?" Each question narrows down the possible diagnoses. The order of questions matters — the doctor asks the most informative question first. A decision tree learns this questioning strategy from data.
+
+## Deep Technical Explanation
+
+A decision tree is built top-down by repeatedly selecting a feature and a threshold that best separates the data at each node.
+
+**Splitting criteria** measure the quality of a split:
+
+- **Gini impurity**: measures how often a randomly chosen element would be misclassified if labeled according to the distribution at that node. For a node with class proportions p₁, p₂, ..., pₖ: `Gini = 1 − Σpᵢ²`. A pure node (all one class) has Gini = 0.
+- **Information gain / Entropy**: entropy measures the uncertainty at a node: `H = −Σpᵢ log₂(pᵢ)`. Information gain is the reduction in entropy after a split. The algorithm chooses the split that maximizes information gain — the one that most reduces uncertainty about the class label.
+
+At each node, the algorithm evaluates every feature and every possible threshold, picks the split with the best criterion score, and creates two child nodes. This continues recursively until a stopping condition is met (max depth, minimum samples per leaf, or zero impurity).
+
+**Decision boundaries** in a decision tree are always **axis-aligned** — each split divides the space with a line perpendicular to a feature axis. The tree cannot draw diagonal boundaries without creating many splits to approximate them staircase-fashion.
+
+**Overfitting** is the primary risk. A fully grown tree can create a leaf for every training example, perfectly memorizing the data but failing on new examples. **Pruning** combats this:
+
+- **Pre-pruning** (early stopping): limit tree depth, require minimum samples to split, or require a minimum impurity decrease.
+- **Post-pruning**: grow the full tree, then remove branches that don't improve validation performance. Cost-complexity pruning (used in CART) adds a penalty proportional to the number of leaves.
+
+## Tradeoffs
+
+- **Highly interpretable**: a tree can be visualized and explained to non-technical stakeholders, unlike black-box models.
+- **No feature scaling needed**: splits are based on thresholds, so the scale of features doesn't matter.
+- **Axis-aligned boundaries** limit the model — complex boundaries require deep trees with many splits, increasing variance.
+- **High variance**: small changes in training data can produce completely different trees. Ensembles (random forests, boosting) reduce this.
+- **Greedy construction**: each split is locally optimal, not globally optimal. The tree may miss better overall structures.
+- Prone to **bias toward features with many unique values** (especially information gain with categorical features), which can be addressed with gain ratio.
+
+## Common Interview Questions
+
+1. What is the difference between Gini impurity and information gain, and when would you prefer one over the other?
+2. How does a decision tree overfit, and what techniques prevent it?
+3. Why are decision tree boundaries axis-aligned, and what does that imply about the kinds of patterns it can learn?
+4. What does pruning do, and how does cost-complexity pruning work?
+5. Why do decision trees have high variance, and how do ensembles address this?
+
+## Summary
+
+Decision trees split the feature space into axis-aligned regions using criteria like Gini impurity or information gain, creating an interpretable if-then structure. They overfit easily without pruning or depth limits. Their simplicity and interpretability make them foundational — and they serve as the building block for powerful ensemble methods like random forests and gradient boosting.

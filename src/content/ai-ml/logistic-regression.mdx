@@ -1,0 +1,52 @@
+## Why This Concept Exists
+
+Many real-world problems are classification tasks — spam or not spam, tumor benign or malignant, loan approved or denied. Linear regression outputs any real number, which doesn't map naturally to a yes/no answer. Logistic regression adapts the linear model to output a probability between 0 and 1, making it the simplest and most interpretable classifier.
+
+## Real-World Analogy
+
+A college admissions officer looks at a student's GPA and test score. Internally, they compute a weighted combination: "GPA matters this much, test score matters that much." But instead of predicting a grade, they convert that sum into a gut feeling — a probability — about whether the student will succeed. Logistic regression formalizes exactly this: compute a linear score, then squash it into a probability.
+
+## Deep Technical Explanation
+
+Logistic regression computes a linear combination of features, then passes it through the **sigmoid function** to produce a probability:
+
+```
+z = w₁x₁ + w₂x₂ + ... + wₙxₙ + b
+p = σ(z) = 1 / (1 + e^(−z))
+```
+
+The sigmoid maps any real number to the range (0, 1). When z is large and positive, p approaches 1; when z is large and negative, p approaches 0; at z = 0, p = 0.5.
+
+The **decision boundary** is the surface in feature space where p = 0.5, which corresponds to z = 0. For two features, this is a straight line; for n features, it's a hyperplane. Points on one side are classified as positive, points on the other as negative.
+
+The loss function for logistic regression is **log loss** (binary cross-entropy):
+
+```
+L = −(1/N) Σ [yᵢ log(pᵢ) + (1 − yᵢ) log(1 − pᵢ)]
+```
+
+When the true label y = 1, the loss penalizes low predicted probability p; when y = 0, it penalizes high p. The logarithm makes the penalty severe for confident wrong predictions.
+
+This loss function arises from **maximum likelihood estimation (MLE)**. Each data point is modeled as a Bernoulli trial with probability p. The likelihood of the observed data is the product of pᵢ for positive examples and (1 − pᵢ) for negative examples. Taking the negative log of this likelihood gives the log loss. Minimizing log loss is equivalent to finding the parameters that make the observed data most probable.
+
+Gradient descent (or more efficiently, iteratively reweighted least squares) finds the weights that minimize log loss. Unlike linear regression's MSE, log loss has no closed-form solution for the optimal weights.
+
+## Tradeoffs
+
+- Logistic regression produces a **linear decision boundary**. It cannot separate classes that are not linearly separable without feature engineering (e.g., adding polynomial features).
+- It outputs calibrated probabilities by default, which is valuable when you need a confidence score, not just a class label.
+- The model is highly **interpretable**: each weight directly tells you how much a one-unit increase in that feature shifts the log-odds of the positive class.
+- It trains fast and scales well to large datasets, but its capacity is limited — it cannot learn complex interactions between features without manual feature construction.
+- **Regularization** (L1 or L2 penalties on weights) is important when features outnumber examples, to prevent overfitting and, with L1, to perform feature selection.
+
+## Common Interview Questions
+
+1. Why do we use the sigmoid function instead of a step function?
+2. What does the decision boundary look like for logistic regression, and when does it fail?
+3. Derive the log loss from maximum likelihood estimation.
+4. How do you interpret the weights in logistic regression?
+5. What is the difference between logistic regression and linear regression?
+
+## Summary
+
+Logistic regression applies a sigmoid to a linear combination of features, converting it into a probability for binary classification. It is trained by minimizing log loss — the negative log-likelihood of the observed labels. Simple, fast, and interpretable, it remains a go-to baseline for classification tasks.
